@@ -1,0 +1,1 @@
+window.MD_NOWA=[];

@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motore Surgelati · Trova i clienti per Di Tacchio</title>
+<meta name="description" content="Trova bar, pasticcerie, gelaterie, ristoranti, pizzerie e hamburgerie tra Bari, BAT e Foggia a cui proporre surgelati all'ingrosso: punteggio e messaggio già pronto per ciascuno.">
+<meta name="theme-color" content="#0b5fa5">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b5fa5'/%3E%3Cpath d='M32 10v44M12 21l40 22M12 43l40-22' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="hero"><div class="in">
+  <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v48M10 20l44 24M10 44l44-24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M26 12l6 6 6-6M26 52l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Motore Surgelati · Di Tacchio</span></div>
+  <h1>Trova i locali che comprano surgelati</h1>
+  <p>Bar, pasticcerie, gelaterie, hamburgerie, ristoranti e negozi tra Bari, la BAT e Foggia: ti dico da chi partire e ti preparo il messaggio giusto per ciascuno.</p>
+</div></header>
+
+<div class="wrap">
+
+<!-- 1 · LA TUA AZIENDA -->
+<section class="card" id="s1">
+  <h2><span class="num">1</span><span>La tua azienda</span></h2>
+  <p class="lead-in">Come ti presenti nei messaggi.</p>
+  <div class="row" style="margin-bottom:12px">
+    <label style="flex:1 1 200px">Il tuo nome<input id="chi" placeholder="es. Michele"></label>
+    <label style="flex:1 1 220px">Il nome dell'azienda<input id="azienda" placeholder="es. Di Tacchio Surgelati"></label>
+    <label style="flex:1 1 180px">Dove avete la sede<input id="sede" placeholder="es. Andria" list="comunilist"></label>
+  </div>
+</section>
+
+<!-- 2 · DOVE CERCARE -->
+<section class="card" id="s2">
+  <h2><span class="num">2</span><span>Dove cercare</span></h2>
+  <p class="lead-in">Scegli un comune della zona (province di Bari, BAT e Foggia) e quanti km intorno. Se non scrivi nessun comune, escono comunque le liste per tutta la zona.</p>
+  <div class="row">
+    <div class="field-comune"><label>Dove vuoi cercare<input id="comune" placeholder="es. Andria, Bari, Foggia" autocomplete="off"></label><div id="sugg"></div></div>
+    <label>Entro quanti km<input id="radius" type="number" value="10" min="1" max="30" style="width:110px"></label>
+    <button id="go" class="big">Trova le attività</button>
+  </div>
+  <details id="tipiBox" class="tipibox"><summary id="tipiSum">Tipi di attività</summary>
+    <div class="chips" id="types" style="margin-top:10px"></div>
+    <div class="small" style="margin-top:8px"><button type="button" class="lnk" id="tipiTutti">Seleziona tutti</button> · <button type="button" class="lnk" id="tipiNessuno">Nessuno</button></div>
+  </details>
+  <div id="status"></div>
+  <div id="progresso" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="display:none"><div id="progressof"></div><span id="progressot"></span></div>
+  <div id="autositi" class="small" style="margin-top:4px"></div><div class="prog" id="autoprog"><i></i></div>
+  <div id="datawarn"></div>
+
+  <div id="risultati" style="margin-top:22px">
+  <div id="legenda" class="small" style="margin:0 0 8px">Sono in ordine di tipo (prima hamburgerie e street food, poi pasticcerie, bar, gelaterie...), e dentro ogni tipo per punteggio. Il punteggio dice da chi partire: è una stima, non una garanzia.</div>
+  <div id="listabar" class="listabar"><span><b>La mia lista</b> <span id="listacount">0</span> <span class="novita">Novità</span></span>
+    <button class="ghost" id="listamostra" type="button">Mostra solo la lista</button>
+    <button class="ghost" id="listavuota" type="button">Svuota</button></div>
+  <div class="pills" id="pills" role="group" aria-label="Quali mostrare">
+    <button type="button" data-pill="">Tutte</button>
+    <button type="button" data-pill="nuovo">Da lavorare</button>
+    <button type="button" data-pill="lista">Nella mia lista</button>
+  </div>
+  <div class="bar" id="barra">
+    <div class="l"><div id="count"></div></div>
+    <button class="ghost" id="bfiltra" aria-expanded="false" aria-controls="filtri" style="display:inline-flex;gap:6px;align-items:center"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtra</button>
+  </div>
+  <div id="nascosti" class="small" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><span id="nasctxt"></span><label style="flex-direction:row;font-weight:600;font-size:13px;gap:6px;align-items:center"><input type="checkbox" id="fnasc"> mostrali</label></div>
+  <div id="filtri" hidden>
+    <div class="filters">
+      <label>Stato nella mia lista <span class="novita">Novità</span><select id="fstato"><option value="">Tutti</option><option value="nuovo">Senza stato (da lavorare)</option><option value="lista">Solo quelli nella mia lista</option><option value="da">Da contattare</option><option value="co">Contattato</option><option value="tr">In trattativa</option><option value="cl">Già cliente</option><option value="no">Non interessa</option></select></label>
+      <label>Cerca nel nome<input id="q" placeholder="nome o via"></label>
+      <label>Tipo di attività<select id="ftype"></select></label>
+      <label>Come contattarli<select id="fcontact"><option value="">Tutti (WhatsApp, email o telefono)</option><option value="0">Solo con WhatsApp</option><option value="1">Con WhatsApp o email</option></select></label>
+      <label>Ordina per<select id="fordine"><option value="tipo">Tipo (il tuo ordine), poi punteggio</option><option value="prob">Solo punteggio (dal più alto)</option><option value="canale">Prima WhatsApp, poi email, poi telefono</option></select></label>
+      <label style="flex-direction:row;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="fgia"> Nascondi chi dice di fare tutto in casa o fresco</label>
+    </div>
+  </div>
+  <div id="empty"></div>
+  <div id="rows"></div>
+  <div id="altri" style="text-align:center;margin:14px 0 4px"></div>
+  </div>
+</section>
+
+<!-- 3 · MESSAGGI -->
+<section class="card" id="s3">
+  <h2><span class="num">3</span><span>I messaggi</span></h2>
+  <p class="lead-in">Ogni attività qui sopra ha già il suo messaggio: cambia una sola frase a seconda del tipo. Qui puoi riscriverli.</p>
+  <details><summary class="small" style="font-weight:600">Modifica i messaggi e vedi le anteprime</summary>
+  <label style="margin-top:12px">Il messaggio<textarea id="tpl"></textarea></label>
+  <div class="small" style="margin:6px 0 14px"><code>{chi}</code> tu e la tua azienda · <code>{frase}</code> la frase del suo tipo, qui sotto · <code>{spunto}</code> una cosa vera letta sul suo sito, se c'è · <code>{nome}</code> il nome dell'attività.</div>
+  <div style="font-weight:600">La frase per ogni tipo</div>
+  <div class="frasi" id="frasi"></div>
+  <button class="ghost" id="ripristina">Rimetti i messaggi di partenza</button>
+  <div style="font-weight:600;margin:16px 0 2px">Come risultano per i tipi che hai scelto</div>
+  <div id="anamsg"></div>
+  </details>
+</section>
+
+<p class="small" style="text-align:center">Dati delle attività: <span id="datainfo"></span>. Categorie e contatti non sono verificati: controlla prima di scrivere.</p>
+</div>
+
+<datalist id="comunilist"></datalist>
+<script src="dati/index.js"></script>
+<script src="dati/comuni.js"></script>
+<script src="dati/non_su_whatsapp.js"></script>
+<script src="punteggio.js"></script>
+<script>
+const P = window.MD_PUNTEGGIO;
+const TYPES = P.TIPI;
+const T2K = {r:'ristorante', z:'pizzeria', b:'bar', p:'pasticceria', g:'gelateria', f:'fast', i:'pesce', h:'hotel', l:'lido', m:'mensa', n:'alimentari'};
+const $ = id => document.getElementById(id);
+// dati che arrivano da fuori (elenchi di terzi, siti): mai fidarsi, anche se mostrati come testo
+function urlSicuro(u){
+  u=String(u==null?'':u).trim(); if(!u||u.length>300) return '';
+  if(/^[a-z][a-z0-9+.\-]*:/i.test(u)) return /^https?:\/\/[^\s"'<>]+$/i.test(u)?u:'';
+  return /^[^\s"'<>@]+\.[^\s"'<>@]+$/.test(u)?'http://'+u:'';
+}
+function mailSicura(m){ m=String(m==null?'':m).trim(); return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(m)?m:''; }
+function telSicuro(t){ t=String(t==null?'':t).trim(); return /^[+\d][\d\s().\-]{5,24}$/.test(t)?t:''; }
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function dist(a,b,c,d){ const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b);
+  const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function hostDi(u){ return String(u||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[\/:?#]/)[0]; }
+
+// ---- testi di partenza dei messaggi
+const TPL0 = 'Buongiorno, sono {chi}. {frase}{spunto} Consegniamo anche in giornata e vi segue un consulente dedicato al vostro settore. Se vi fa piacere, preparo un preventivo gratuito, con un buono di 20 € sul primo ordine. Posso passare da {nome} con il catalogo, senza impegno?';
+const FRASI0 = {
+  fast:'Per un\'hamburgeria o una paninoteca abbiamo burger di vario tipo, stuzzicheria e brioche surgelati, per un menù sempre pronto in cucina.',
+  pasticceria:'Per una pasticceria abbiamo pasticceria e brioche surgelate, da sfornare quando servono, senza sprechi.',
+  bar:'Per un bar abbiamo brioche, pasticceria e stuzzicheria surgelate: la colazione e l\'aperitivo pronti da sfornare.',
+  gelateria:'Per una gelateria abbiamo il meglio della gelateria in surgelato, con consegna anche in giornata.',
+  pizzeria:'Per una pizzeria abbiamo stuzzicheria e ortofrutta surgelate, per antipasti, fritti e contorni sempre pronti.',
+  ristorante:'Per un ristorante abbiamo stuzzicheria, prodotti ittici e ortofrutta surgelati per il menù di ogni giorno, con un consulente che segue il vostro settore.',
+  pesce:'Per chi lavora il pesce abbiamo una linea di prodotti ittici surgelati, con consegna anche in giornata.',
+  mensa:'Per chi serve tanti pasti abbiamo ortofrutta, ittici e burger surgelati, con ordini ripetuti e consegna anche in giornata.',
+  lido:'Per uno stabilimento abbiamo gelateria, stuzzicheria e burger surgelati, pronti per la stagione e con consegna anche in giornata.',
+  hotel:'Per una struttura come la vostra abbiamo brioche e pasticceria surgelate per le colazioni di ogni mattina.',
+  alimentari:'Per un negozio abbiamo forniture surgelate per il retail, con un consulente dedicato e consegna anche in giornata.'
+};
+const cfg = load('surgelati_cfg', {chi:'', azienda:'Di Tacchio Surgelati', sede:'Andria', tpl:TPL0, frasi:{...FRASI0}});
+cfg.frasi = {...FRASI0, ...(cfg.frasi||{})};
+if(!cfg.tpl) cfg.tpl=TPL0;
+const saveCfg = () => save('surgelati_cfg', cfg);
+
+// ---- dati della zona (dati/, creati da estrai_zona.py)
+const META = window.MD_META || null, COMUNI = window.MD_COMUNI || [];    // [nome, comune, provincia, lat, lon, pop, classe]
+(function(){
+  if(META&&COMUNI.length){ $('datainfo').textContent = 'aggiornamento del '+META.data.split('-').reverse().join('/')+', '+META.attivita.toLocaleString('it-IT')+' attività in '+META.comuni+' comuni'; return; }
+  $('datawarn').innerHTML = 'Non trovo i dati: serve la cartella <b>dati</b> accanto a index.html. Per rifarli: <code>.venv/bin/python estrai_zona.py</code> (vedi LEGGIMI.md).';
+})();
+$('comunilist').innerHTML = COMUNI.filter(c=>c[0]===c[1]).map(c=>`<option value="${esc(c[0])}">`).join('');
+const comuneLabel = c => c[0]+(c[0]!==c[1]?' ('+c[1]+')':'')+(c[2]?', '+c[2]:'');
+function centroComune(nome){ const n=norm(String(nome||'').trim()); return COMUNI.find(c=>c[0]===c[1]&&norm(c[0])===n)||null; }
+function loadTile(key){
+  return new Promise(res=>{
+    if(window.MD_T&&window.MD_T[key]) return res(window.MD_T[key]);
+    const sc=document.createElement('script'); sc.src='dati/t/'+key+'.js';
+    sc.onload=()=>res((window.MD_T&&window.MD_T[key])||[]); sc.onerror=()=>res([]);
+    document.head.appendChild(sc);
+  });
+}
+// senza comune si cerca su tutta la zona (tutte le tessere)
+function progr(f){ const b=$('progresso'); if(f==null){ b.style.display='none'; return; } const p=Math.max(0,Math.min(100,Math.round(f*100))); b.style.display='block'; $('progressof').style.width=p+'%'; $('progressot').textContent=p+'%'; b.setAttribute('aria-valuenow',p); }
+async function caricaConBarra(keys){ let fatte=0; progr(0); const r=await Promise.all(keys.map(async k=>{ const x=await loadTile(k); fatte++; progr(fatte/(keys.length||1)); return x; })); return r.flat(); }
+async function tutteTessere(){ return caricaConBarra(META.tiles); }
+async function tessereIntorno(lat,lon,R){
+  const T=META.tile, dLat=R/111000, dLon=R/(111000*Math.cos(lat*Math.PI/180)), have=new Set(META.tiles), keys=[];
+  for(let ix=Math.floor((lon-dLon)/T); ix<=Math.floor((lon+dLon)/T); ix++)
+    for(let iy=Math.floor((lat-dLat)/T); iy<=Math.floor((lat+dLat)/T); iy++){ const k=ix+'_'+iy; if(have.has(k)) keys.push(k); }
+  return caricaConBarra(keys);
+}
+
+// ---- impostazioni
+['chi','azienda','sede','tpl'].forEach(id=>{ $(id).value=cfg[id]||''; $(id).addEventListener('input',()=>{ cfg[id]=$(id).value; saveCfg(); render(); }); });
+function renderFrasi(){
+  $('frasi').innerHTML = Object.entries(TYPES).map(([k,t])=>`<label>${esc(t.label)}<textarea data-frase="${k}">${esc(cfg.frasi[k]||'')}</textarea></label>`).join('');
+}
+renderFrasi();
+$('frasi').addEventListener('input',e=>{ const k=e.target.dataset.frase; if(!k) return; cfg.frasi[k]=e.target.value; saveCfg(); render(); });
+$('ripristina').onclick=()=>{ cfg.tpl=TPL0; cfg.frasi={...FRASI0}; saveCfg(); $('tpl').value=TPL0; renderFrasi(); render(); };
+
+// ---- tipi e comune da cercare
+$('types').innerHTML = Object.entries(TYPES).map(([k,t])=>`<label class="chip"><input type="checkbox" value="${k}" checked> ${t.label}</label>`).join('');
+$('ftype').innerHTML = '<option value="">Tutti</option>'+Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
+let selComune=null;
+function suggest(q){
+  q=norm(q.trim()); if(q.length<2) return [];
+  const starts=[], has=[];
+  for(const c of COMUNI){ const n=norm(c[0]); if(n.startsWith(q)) starts.push(c); else if(has.length<12 && n.includes(q)) has.push(c); if(starts.length>=12) break; }
+  return starts.concat(has).slice(0,12);
+}
+function showSugg(){
+  const list=suggest($('comune').value), box=$('sugg');
+  if(!list.length){ box.style.display='none'; return; }
+  box.innerHTML=list.map((c,i)=>`<div data-i="${i}"><b>${esc(c[0])}</b> <span class="small">${esc(c[0]!==c[1]?'frazione di '+c[1]+', ':'')}${esc(c[2])}</span></div>`).join('');
+  box.style.display='block'; box._list=list;
+}
+function pickComune(c){ selComune=c; $('comune').value=comuneLabel(c); $('sugg').style.display='none'; }
+$('comune').addEventListener('input',()=>{ selComune=null; $('comune').style.outline=''; showSugg(); });
+$('comune').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const l=$('sugg')._list; if($('sugg').style.display!=='none'&&l&&l.length&&!selComune) pickComune(l[0]); $('go').click(); } });
+$('sugg').addEventListener('mousedown',e=>{ const d=e.target.closest('[data-i]'); if(d){ e.preventDefault(); pickComune($('sugg')._list[+d.dataset.i]); } });
+document.addEventListener('click',e=>{ if(!e.target.closest('#comune')&&!e.target.closest('#sugg')) $('sugg').style.display='none'; });
+$('types').addEventListener('change',()=>renderSampleMsgs());
+
+// ---- stato
+let leads = {};                       // solo i risultati dell'ultima ricerca
+let CERCATO=false, MOSTRA=30, RIGHE=[], SENZA_CONTATTI=0, TOLTI_FAST=0, TOLTI_FORNI=0, AUTO_PRONTO=false;
+// Qui hamburgerie, paninoteche, rosticcerie, panifici e street food sono clienti, non vanno tolti: le funzioni restano per il conteggio ma non scartano niente.
+const fastFood=()=>false, fornoPuro=()=>false;
+const NO_WA = new Set((window.MD_NOWA||[]).map(String));   // numeri che non sono su WhatsApp (dati/non_su_whatsapp.js)
+let locInfo = load('surgelati_loc', {});     // cosa dice il sito dell'attività (letto una volta e ricordato)
+let emptyMsg = 'Scegli dove vuoi cercare e premi «Trova le attività»: in pochi secondi hai l\'elenco.';
+
+// ---- ricerca
+$('go').onclick = async ()=>{
+  const stop=(msg,campo)=>{ $('status').textContent=msg; emptyMsg=msg; leads={}; if(campo){ $('comune').style.outline='2px solid var(--wine)'; $('comune').focus(); } render(); };
+  $('comune').style.outline='';
+  const sel=[...document.querySelectorAll('#types input:checked')].map(i=>i.value);
+  if(!META||!COMUNI.length) return stop('Non trovo i dati: serve la cartella dati accanto a index.html.');
+  const scritto=$('comune').value.trim();
+  let sc=(selComune && $('comune').value===comuneLabel(selComune)) ? selComune : (suggest(scritto)[0]||null);
+  if(!sc && !scritto && cfg.sede) sc=centroComune(cfg.sede);
+  const tuttaZona = !sc && !scritto;   // niente comune: escono comunque le liste, per tutta la zona
+  if(!sc && !tuttaZona) return stop(scritto ? 'Non trovo «'+scritto.slice(0,40)+'» nella zona. La zona è Bari, BAT e Foggia: scegli dall\'elenco che compare.' : 'Scrivi il nome di un comune (per esempio Trani), scegli dall\'elenco e premi «Trova le attività».', true);
+  if(!sel.length) return stop('Scegli almeno un tipo di attività.');
+  const R=Math.min(30,Math.max(1,+$('radius').value||10))*1000;
+  $('go').disabled=true; CERCATO=true; MOSTRA=30; leads={}; render();
+  try{
+    if(!selComune && !tuttaZona) pickComune(sc);
+    const g=tuttaZona ? {lat:0, lon:0, name:'tutta la zona'} : {lat:sc[3], lon:sc[4], name:sc[0]};
+    $('status').textContent=tuttaZona?'Cerco le attività in tutta la zona...':'Cerco le attività intorno a '+g.name+'...';
+    const recs=tuttaZona ? await tutteTessere() : await tessereIntorno(g.lat,g.lon,R);
+    $('status').textContent='Metto in ordine i risultati...'; progr(1);
+    let tot=0;
+    for(const o of recs){
+      const type=T2K[o[2]]; if(!type||!sel.includes(type)) continue;
+      if(!tuttaZona && dist(g.lat,g.lon,o[9],o[10])*1000>R) continue;
+      const id='o'+o[0];
+      leads[id]={id, nome:String(o[1]||'').slice(0,120), type, cat:o[3]||'', addr:String(o[8]||'').slice(0,200), comune:o[11]||'',
+        soc:urlSicuro(o[7]), phone:telSicuro(o[4]), email:mailSicura(o[6]), web:urlSicuro(o[5]),
+        lat:o[9], lon:o[10], km:tuttaZona?null:Math.round(dist(g.lat,g.lon,o[9],o[10])*10)/10,
+        stato:o[12]||'n', aff:o[13]==null?null:+o[13], cel:o[14]==='m'&&telSicuro(o[4])?[phoneDigits(telSicuro(o[4]))]:[]};
+      tot++;
+    }
+    { // Doppioni: la stessa attività, o la stessa persona da contattare, registrata più volte nei dati. Si uniscono:
+      //  - stesso telefono o stessa email: è la stessa persona da contattare (anche se i nomi o le sedi sono diversi);
+      //  - stesso nome nello stesso comune;
+      //  - nome quasi uguale (senza «bar», «pizzeria», «B&B»...), stesso tipo, entro 2 km.
+      // Un telefono, un'email o un nome che compare in più di 6 attività è un centralino o una piattaforma: non si unisce.
+      const ids=Object.keys(leads), padre={}; ids.forEach(i=>padre[i]=i);
+      const trova=i=>{ while(padre[i]!==i){ padre[i]=padre[padre[i]]; i=padre[i]; } return i; };
+      const unisci=(a,b)=>{ a=trova(a); b=trova(b); if(a!==b) padre[b]=a; };
+      const chiavi={}, metti=(k,id)=>{ if(k) (chiavi[k]=chiavi[k]||[]).push(id); };
+      const GENERICHE=/\b(bar|caffe|caffetteria|cafe|pizzeria|ristorante|trattoria|osteria|b ?& ?b|b and b|bed ?(?:&|and) ?breakfast|bnb|hotel|albergo|srl|srls|sas|snc|spa|s r l|di|da|del|della|dei|il|lo|la|le|i|gli|e|and)\b/g;
+      const quasi=l=>norm(l.nome).replace(/[^a-z0-9& ]+/g,' ').replace(GENERICHE,' ').replace(/[^a-z0-9]+/g,'');
+      for(const l of Object.values(leads)){
+        numeri(l).forEach(n=>{ const d=phoneDigits(n).replace(/^39/,''); if(d.length>=6) metti('t'+d,l.id); });
+        const m=(l.email||'').trim().toLowerCase(); if(m) metti('m'+m,l.id);
+        const n=norm(l.nome).replace(/[^a-z0-9]+/g,''); if(n) metti('n'+n+'|'+norm(l.comune||''),l.id);
+      }
+      Object.values(chiavi).forEach(g=>{ if(g.length>=2 && g.length<=6) g.slice(1).forEach(id=>unisci(g[0],id)); });
+      const perQuasi={}; Object.values(leads).forEach(l=>{ const k=quasi(l); if(k.length>=4) (perQuasi[k+'|'+l.type]=perQuasi[k+'|'+l.type]||[]).push(l); });
+      Object.values(perQuasi).forEach(g=>{ if(g.length>6) return;
+        for(let i=0;i<g.length;i++) for(let j=i+1;j<g.length;j++) if(dist(g[i].lat,g[i].lon,g[j].lat,g[j].lon)<=2) unisci(g[i].id,g[j].id); });
+      const gruppi={}; ids.forEach(i=>{ const r=trova(i); (gruppi[r]=gruppi[r]||[]).push(leads[i]); });
+      // si tiene la scheda con più contatti; le altre le passano numeri, email, sito e nomi
+      const punti=l=>(l.phone?2:0)+(l.email?2:0)+(l.web?1:0)+(l.soc?1:0)+(l.stato==='a'?1:0)+(l.aff||0)/1000;
+      let doppi=0;
+      Object.values(gruppi).forEach(g=>{
+        if(g.length<2){ g[0].sedi=1; return; }
+        g.sort((a,b)=>punti(b)-punti(a)); const t=g[0], nomi=new Set([norm(t.nome)]), posti=[t]; t.anche=[];
+        g.slice(1).forEach(l=>{
+          ['phone','email','web','soc','addr'].forEach(c=>{ if(!t[c]&&l[c]) t[c]=l[c]; });
+          altroNumero(t,l);
+          if(!nomi.has(norm(l.nome))){ nomi.add(norm(l.nome)); t.anche.push(l.nome); }
+          if(!posti.some(q=>dist(q.lat,q.lon,l.lat,l.lon)<=1)) posti.push(l);
+          if(l.stato==='a') t.stato='a';
+          if(l.aff!=null) t.aff=Math.max(t.aff||0,l.aff);
+          delete leads[l.id]; doppi++;
+        });
+        t.sedi=posti.length;
+        // se il nome tenuto è generico («BED & Breakfast», «Bar»), mostro uno degli altri, più riconoscibile
+        if(quasi(t).length<4){ const i=t.anche.findIndex(n=>quasi({nome:n}).length>=4); if(i>=0){ const vero=t.anche[i]; t.anche[i]=t.nome; t.nome=vero; } }
+      });
+      tot-=doppi;
+      let senza=0; Object.values(leads).forEach(l=>{ if(!l.phone&&!l.email){ delete leads[l.id]; senza++; } });
+      tot-=senza; SENZA_CONTATTI=senza;
+      let fast=0, forni=0; Object.values(leads).forEach(l=>{ if(fastFood(l)){ delete leads[l.id]; fast++; } else if(fornoPuro(l)){ delete leads[l.id]; forni++; } });
+      tot-=fast+forni; TOLTI_FAST=fast; TOLTI_FORNI=forni;
+    }
+    $('status').textContent = tot ? (tuttaZona?`Ho trovato ${tot} attività in tutta la zona (Bari, BAT e Foggia).`:`Ho trovato ${tot} attività entro ${R/1000} km da ${g.name}.`)+(()=>{ const t=[SENZA_CONTATTI?SENZA_CONTATTI+' senza telefono né email':'', TOLTI_FAST?TOLTI_FAST+' fast food, kebab e street food':'', TOLTI_FORNI?TOLTI_FORNI+' panifici e tarallifici':''].filter(Boolean); return t.length?' Ne ho tolte '+t.join(', ')+'.':''; })()
+                                  : 'Nessuna attività trovata: prova ad aumentare i km o a scegliere altri tipi.';
+    emptyMsg='Nessuna attività entro '+(R/1000)+' km da '+g.name+' con i tipi scelti. Aumenta i km (massimo 30) o scegli più tipi.';
+    autoGiro++; $('autositi').textContent=''; progres(0,0); AUTO_PRONTO=!!tot;
+    render();
+    if(tot){ $('risultati').scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(leggiSitiPrimi,300); }
+  }catch(e){ $('status').textContent='Qualcosa non ha funzionato: '+e.message+'.'; render(); }
+  progr(null); $('go').disabled=false;
+};
+
+// ---- contatti
+function phoneDigits(p){ let d=String(p).replace(/[^\d+]/g,''); if(d.startsWith('+')) d=d.slice(1); else if(d.startsWith('00')) d=d.slice(2); else if(d.startsWith('3')&&d.length>=9&&d.length<=10) d='39'+d; return d; }
+function isMobileIT(d){ return /^393\d{8,9}$/.test(d); }
+// tutti i numeri dell'attività: il suo e quelli dei doppioni uniti (nei dati la stessa attività può avere più numeri)
+function numeri(l){ return [l.phone].concat(l.altri||[]).map(telSicuro).filter(Boolean); }
+function altroNumero(t,l){ (l.cel||[]).forEach(c=>{ if(!(t.cel=t.cel||[]).includes(c)) t.cel.push(c); }); const d=x=>phoneDigits(telSicuro(x)||''); const n=telSicuro(l.phone);
+  if(n && d(n) && d(n)!==d(t.phone) && !(t.altri||[]).some(a=>d(a)===d(n))) (t.altri=t.altri||[]).push(n);
+  (l.altri||[]).forEach(a=>altroNumero(t,{phone:a})); }
+// il numero per WhatsApp: quello del pulsante WhatsApp del suo sito (sicuro), altrimenti il primo cellulare che non hai segnato
+function waDi(l){
+  const li=locInfo[l.id], dalSito=((li&&li.vivo&&Array.isArray(li.whatsapp))?li.whatsapp:[]).map(String).filter(d=>/^\d{10,15}$/.test(d)&&!NO_WA.has(d));
+  if(dalSito.length) return {d:dalSito[0], sito:true};
+  const cel=numeri(l).map(phoneDigits).find(d=>(isMobileIT(d)||(l.cel||[]).includes(d))&&!NO_WA.has(d));
+  return cel?{d:cel, sito:false}:null;
+}
+function canale(l){ return waDi(l)?0 : mailSicura(l.email)?1 : numeri(l).length?2 : 3; }
+function etichettaLink(u){ const h=hostDi(u); return /(^|\.)instagram\.com$|^instagr\.am$/.test(h)?'Instagram' : /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(h)?'Facebook' : /(^|\.)tiktok\.com$/.test(h)?'TikTok' : 'Sito'; }
+function fmtTel(t){ let d=String(t||'').replace(/[^\d]/g,''); if(String(t||'').trim().startsWith('00')) d=d.replace(/^00/,'');
+  if(d.startsWith('39')&&d.length>=11) d=d.slice(2); else if(!(d.startsWith('3')||d.startsWith('0'))||d.length<6||d.length>11) return t;
+  return '+39 '+(d.startsWith('3')?d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):d.slice(0,4)+' '+d.slice(4)); }
+
+// ---- messaggi: tre pezzi fissi, uno che cambia per tipo (SPECIFICA.md, 7 bis)
+function chiSono(){
+  const c=(cfg.chi||'').trim(), a=(cfg.azienda||'').trim(), s=(cfg.sede||'').trim();
+  if(c&&a) return c+' di '+a+(s?', a '+s:'');
+  if(a) return a+(s?', di '+s:'');
+  if(c) return c+(s?', di '+s:'');
+  return 'un grossista di surgelati di Andria';
+}
+function spuntoDi(l){
+  const li=locInfo[l.id]; if(!li||!li.vivo) return '';
+  if(li.cerimonie>0) return ' Ho visto che organizzate cerimonie e banchetti: sono ordini grandi, e con noi si pianificano.';
+  if(li.coperti>=40) return ' Con '+li.coperti+' coperti il menù chiede tante materie prime ogni settimana.';
+  if(li.camere>=5) return ' Con '+li.camere+' camere le colazioni sono tante ogni mattina.';
+  if(li.burger>0 && ['fast','ristorante','pizzeria','mensa','lido'].includes(l.type)) return ' Ho visto che avete hamburger e panini in menù: abbiamo un reparto dedicato.';
+  if(li.colazione>0 && ['bar','pasticceria','hotel'].includes(l.type)) return ' Ho visto che servite colazione e cornetti: è il nostro reparto brioche.';
+  if(li.gelato>0 && ['gelateria','lido','bar'].includes(l.type)) return ' Ho visto che fate gelato: abbiamo un reparto dedicato.';
+  if(li.pesce>0 && ['pesce','ristorante'].includes(l.type)) return ' Ho visto che lavorate il pesce: abbiamo una linea di ittici.';
+  if(li.fritti>0 && ['pizzeria','ristorante','bar','fast'].includes(l.type)) return ' Ho visto che avete fritti e stuzzicheria in menù: è il nostro reparto stuzzicheria.';
+  return '';
+}
+function msgFor(l){
+  const val={chi:chiSono(), frase:cfg.frasi[l.type]||'', spunto:spuntoDi(l), nome:l.nome};
+  return (cfg.tpl||TPL0).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(val,k)?val[k]:m).replace(/\s{2,}/g,' ').trim();
+}
+const IC={
+  wa:'<svg class="ic fill" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>',
+  mail:'<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+  tel:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+};
+function actions(l){
+  const out=[], m=msgFor(l), tel=numeri(l)[0]||'', mail=mailSicura(l.email), w=waDi(l);
+  if(w) out.push(`<a class="main" target="_blank" rel="noopener noreferrer" title="${w.sito?'Numero WhatsApp preso dal suo sito':'Cellulare dai dati: non si sa se è su WhatsApp'}" href="https://wa.me/${w.d}?text=${encodeURIComponent(m)}">${IC.wa}WhatsApp</a>`);
+  if(mail) out.push(`<a class="${w?'':'main'}" href="mailto:${esc(mail)}?subject=${encodeURIComponent('Surgelati per '+l.nome+': preventivo gratuito')}&body=${encodeURIComponent(m)}">${IC.mail}Email</a>`);
+  if(tel) out.push(`<a class="${w||mail?'':'main'}" href="tel:${esc(tel.replace(/[^\d+]/g,''))}">${IC.tel}Chiama</a>`);
+  return out.join('');
+}
+
+// ---- punteggio (punteggio.js): calcolato qui, sul tuo computer
+const LS_CLASSI = {hi:'Alta priorità', mid:'Buona opportunità', val:'Da valutare', low:'Bassa priorità'};
+function leadScore(l){
+  if(l._s && l._sv===(l._v||0)) return l._s;
+  l._s=P.calcola({type:l.type, nome:l.nome, cat:l.cat, canale:canale(l), li:locInfo[l.id]||null, sedi:l.sedi});
+  l._sv=(l._v||0); return l._s;
+}
+
+// ---- lettura dei siti (serve il motore acceso: Avvia.command)
+async function chiediSitoLocale(web){
+  for(let tentativo=0; tentativo<3; tentativo++){
+    let r; try{ r=await fetch('/api/analizza?url='+encodeURIComponent(web)); }catch(e){ break; }
+    let j; try{ j=await r.json(); }catch(e){ break; }
+    if(r.status===429){ await new Promise(ok=>setTimeout(ok,3000)); continue; }
+    if(!r.ok) throw new Error(j.errore||('errore '+r.status));
+    return j;
+  }
+  throw new Error('NOSERVER');
+}
+function salvaSitoLocale(id,j){ locInfo[id]=j; save('surgelati_loc',locInfo); }
+function sitoDaLeggere(l){
+  if(!urlSicuro(l.web) || /instagram|facebook|tripadvisor|thefork|justeat|deliveroo|glovo|booking\.com/i.test(l.web)) return false;
+  const li=locInfo[l.id]; if(!li) return true;
+  if(li.vivo && li.struttura==null) return true;          // letto con la versione di prima: rileggo per i segnali da azienda
+  if(li.vivo===false && (li.dns || /raggiungibile/.test(li.motivo||''))) return true;   // fallito per la rete (DNS): riprovo
+  return (Date.now()-new Date(li.data).getTime())/864e5 > 30;
+}
+function progres(f,t){ const b=$('autoprog'); b.style.display=t?'block':'none'; b.firstElementChild.style.width=(t?Math.min(100,f/t*100):0)+'%'; }
+const AUTO_SITI=30, PER_TIPO=8; let autoGiro=0, SERVER=null;
+// i primi 30 dell'elenco più i primi 8 di ogni tipo: senza, con l'ordine per tipo si leggerebbero solo ristoranti
+function daLeggereOra(){
+  const ord=filtered(), scelti=new Set(ord.slice(0,AUTO_SITI)), visti={};
+  for(const l of ord){ const n=visti[l.type]||0; if(n<PER_TIPO && urlSicuro(l.web)){ scelti.add(l); visti[l.type]=n+1; } }
+  return [...scelti].filter(sitoDaLeggere);
+}
+async function leggiSitiPrimi(){
+  const giro=++autoGiro, st=$('autositi'); let fatti=0, totale=0;
+  for(let passo=0; passo<3 && giro===autoGiro; passo++){
+    const coda=daLeggereOra();
+    if(!coda.length) break;
+    totale+=coda.length;
+    const lavora=async()=>{ while(coda.length && giro===autoGiro){
+      const l=coda.shift();
+      try{ salvaSitoLocale(l.id, await chiediSitoLocale(l.web)); SERVER=true; }
+      catch(e){ if(e.message==='NOSERVER'){ SERVER=false; coda.length=0; break; }
+        locInfo[l.id]={vivo:false, motivo:String(e.message||e).slice(0,60), data:new Date().toISOString().slice(0,10)}; save('surgelati_loc',locInfo); }
+      l._v=(l._v||0)+1; fatti++; progres(fatti,totale); st.textContent=`Leggo i siti dei primi in elenco e dei primi di ogni tipo: ${fatti} di ${totale} letti...`; render();
+    } };
+    await Promise.all([lavora(),lavora(),lavora()]);
+    if(SERVER===false) break;
+  }
+  if(giro!==autoGiro) return;
+  progres(0,0);
+  if(SERVER===false) st.textContent='La lettura automatica dei siti funziona solo con il motore acceso sul computer. Qui online restano ricerca, punteggio e messaggi.';
+  else if(fatti) st.textContent=`Ho letto i siti di ${fatti} attività (le prime in elenco e le prime di ogni tipo): punteggio e messaggi ora tengono conto di cosa dicono.`;
+}
+async function leggiSitoLocale(id,btn){
+  const l=leads[id]; if(!l||!l.web) return;
+  btn.disabled=true; btn.textContent='Leggo il sito...';
+  try{ salvaSitoLocale(id, await chiediSitoLocale(l.web)); l._v=(l._v||0)+1; render(); }
+  catch(e){ btn.disabled=false; btn.textContent=e.message==='NOSERVER'?'Non disponibile online':'Non riuscito: riprova'; }
+}
+
+// ---- attività chiuse (vedi estrai_zona.py): quelle chiuse al registro non sono nei dati.
+// Senza stato al registro, l'unico indizio è l'affidabilità che la fonte dei dati dà all'attività (0-100):
+// le attività sicuramente aperte stanno tutte tra 87 e 99. Sotto 50 l'attività resta nascosta.
+function pocoAffidabile(l){ return l.stato!=='a' && l.aff!=null && l.aff<50; }
+
+// ---- elenco
+function nascosto(l){ if(pocoAffidabile(l)) return 'dati'; return ''; }
+// ---- lista di lavoro: stato e nota per ogni scheda, salvati nel browser (nessuna esportazione)
+const STATI = {da:'Da contattare', co:'Contattato', tr:'In trattativa', cl:'Già cliente', no:'Non interessa'};
+let lista = (()=>{ const v=load('surgelati_lista',{}), o={}; if(v&&typeof v==='object'&&!Array.isArray(v)) for(const [k,x] of Object.entries(v)) if(x&&typeof x==='object'&&Object.prototype.hasOwnProperty.call(STATI,x.s)) o[k]={s:x.s, n:String(x.n||'').slice(0,600), t:String(x.t||'').slice(0,10)}; return o; })();
+let SOLO_LISTA=false;
+function filtroLista(){ return SOLO_LISTA?'lista':$('fstato').value; }
+function sincPills(){ const f=filtroLista(); document.querySelectorAll('#pills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pill===(f==='nuovo'||f==='lista'?f:''))));
+  const n=[...document.querySelectorAll('#types input')], on=n.filter(i=>i.checked).length; const sm=$('tipiSum'); if(sm) sm.innerHTML='Tipi di attività: <b>'+(on===n.length?'tutti ('+on+')':on+' su '+n.length)+'</b>'; }
+document.querySelectorAll('#pills button').forEach(b=>b.addEventListener('click',()=>{ SOLO_LISTA=false; $('fstato').value=b.dataset.pill; MOSTRA=30; aggiornaListaBar(); render(); }));
+$('tipiBox').addEventListener('change',sincPills);
+$('tipiTutti').onclick=()=>{ document.querySelectorAll('#types input').forEach(i=>i.checked=true); sincPills(); };
+$('tipiNessuno').onclick=()=>{ document.querySelectorAll('#types input').forEach(i=>i.checked=false); sincPills(); };
+const salvaLista = () => save('surgelati_lista', lista);
+function impostaStato(id, stato){
+  if(!stato) delete lista[id]; else lista[id]={...(lista[id]||{n:''}), s:stato, t:new Date().toISOString().slice(0,10)};
+  salvaLista(); aggiornaListaBar();
+}
+function aggiornaListaBar(){ $('listacount').textContent=Object.keys(lista).length; $('listamostra').textContent=SOLO_LISTA?'Torna ai risultati':'Mostra solo la lista'; }
+function passaLista(l){ const f=SOLO_LISTA?'lista':$('fstato').value; if(!f) return true; return f==='nuovo' ? !lista[l.id] : f==='lista' ? !!lista[l.id] : (lista[l.id]||{}).s===f; }
+function controlliLista(id){ const x=lista[id]||{};
+  return `<div class="sub lavoro"><select class="stato" data-stato="${esc(id)}" aria-label="Stato nella mia lista"><option value="">Stato…</option>${Object.entries(STATI).map(([k,v])=>`<option value="${k}"${k===x.s?' selected':''}>${v}</option>`).join('')}</select>
+    <button class="lnk" type="button" data-nota="${esc(id)}">${x.n?'Nota ✎':'Aggiungi una nota'}</button></div>
+    <textarea class="notatxt" data-notatesto="${esc(id)}" placeholder="Nota (chi hai sentito, cosa ha detto...)" ${x.n?'':'hidden'}>${esc(x.n||'')}</textarea>`; }
+
+function filtered(){
+  const q=$('q').value.toLowerCase(), t=$('ftype').value, c=$('fcontact').value, ord=$('fordine').value, tutti=$('fnasc').checked, noGia=$('fgia').checked;
+  return Object.values(leads).filter(l=>(tutti||!nascosto(l)) && (!q||(l.nome+' '+l.addr).toLowerCase().includes(q)) && (!t||l.type===t) && (c===''||canale(l)<=+c) && (!noGia||!leadScore(l).gia)
+       && passaLista(l))
+    .sort((a,b)=>{
+      const sa=leadScore(a).lead, sb=leadScore(b).lead;
+      if(ord==='canale') return canale(a)-canale(b) || sb-sa || (a.km||0)-(b.km||0);
+      if(ord==='prob') return sb-sa || canale(a)-canale(b) || (a.km||0)-(b.km||0);
+      return TYPES[a.type].rango-TYPES[b.type].rango || sb-sa || canale(a)-canale(b) || (a.km||0)-(b.km||0);
+    });
+}
+function card(l){
+  const ls=leadScore(l), nasc=nascosto(l);
+  const web=urlSicuro(l.web), soc=urlSicuro(l.soc), mail=mailSicura(l.email);
+  const visti=new Set(), link=u=>{ if(!u) return ''; const e=etichettaLink(u); if(visti.has(e)) return ''; visti.add(e); return `<a target="_blank" rel="noopener noreferrer" href="${esc(u)}">${e}</a>`; };
+  const w=waDi(l), contatti=[...numeri(l).map(n=>`<span>${IC.tel}${esc(fmtTel(n))}${w&&phoneDigits(n)===w.d?' <span class="small">(WhatsApp)</span>':''}</span>`), mail?`<span>${IC.mail}${esc(mail)}</span>`:'',
+    ...Object.values((locInfo[l.id]||{}).social||{}).map(urlSicuro).concat([web, soc]).sort((a,b)=>(etichettaLink(a)==='Sito'?0:1)-(etichettaLink(b)==='Sito'?0:1)).map(link)].filter(Boolean).join('');
+  const badge=[`<span class="prio ${ls.classe}">${LS_CLASSI[ls.classe]}</span>`,
+    nasc==='dati'?'<span class="prio gia" title="Nessuno stato al registro e affidabilità dei dati sotto 50 su 100">Dati poco affidabili</span>':'',
+    ls.gia?'<span class="prio gia" title="Lo dice il suo sito">Dice di fare tutto in casa o fresco</span>':'',
+    ls.catena?'<span class="prio prod">Più sedi</span>':'', ls.stagione?'<span class="prio stag">Stagionale: aprile-maggio</span>':''].join('');
+  return `<article class="lead${(lista[l.id]||{}).s?' st-'+lista[l.id].s:''}" data-lid="${esc(l.id)}">
+    <div class="score ${ls.classe}" title="Punteggio da 0 a 100: da chi partire. È una stima, non una garanzia">${ls.lead}</div>
+    <div>
+      <div class="name">${esc(l.nome)}${badge}</div>
+      <div class="meta">${esc(TYPES[l.type].label)}${l.cat?' <span class="small">('+esc(l.cat)+')</span>':''} · ${l.km!=null?l.km+' km dal comune cercato · ':''}${esc(l.comune||'')}${l.addr?' · '+esc(l.addr):''}</div>
+      ${(l.anche||[]).length?`<div class="small">Compare anche come: ${esc(l.anche.slice(0,3).join(', '))}${l.anche.length>3?' e altri '+(l.anche.length-3):''}</div>`:''}
+      <div class="small">${l.stato==='a'?'Risulta attiva nei dati del registro imprese.':'Stato al registro non noto'+(l.aff!=null?' · affidabilità dei dati '+l.aff+'/100':'')+'.'}</div>
+      <div class="proponi small">${esc(cfg.frasi[l.type]||'')}</div>
+      <div class="small"><b>Reparti da proporre:</b> ${esc(ls.reparti||'')}</div>
+      <div class="contacts">${contatti||'<span class="small">Nessun contatto in elenco: usa la mappa.</span>'}</div>
+    </div>
+    <div class="side">
+      <div class="act">${actions(l)}</div>
+      <div class="sub">
+        <a class="lnk" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}">Mappa</a>
+        ${web&&!locInfo[l.id]?`<button class="lnk" data-leggi="${esc(l.id)}">Leggi il suo sito</button>`:''}
+      </div>
+      ${controlliLista(l.id)}
+    </div>
+  </article>`;
+}
+function renderSampleMsgs(){
+  const box=$('anamsg'), scelti=[...document.querySelectorAll('#types input:checked')].map(i=>i.value);
+  box._msgs=[];
+  box.innerHTML=scelti.map(k=>{
+    const l={id:'camp:'+k, type:k, nome:'[nome dell\'attività]', comune:''};
+    const t=msgFor(l); box._msgs.push(t);
+    return `<div class="msgbox"><b>${esc(TYPES[k].label)}</b><div class="t">${esc(t)}</div><button class="ghost" data-copymsg="${box._msgs.length-1}" style="padding:6px 12px">Copia il messaggio</button></div>`;
+  }).join('') || '<div class="small">Scegli almeno un tipo di attività.</div>';
+}
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-copymsg]'); if(!b) return;
+  try{ await navigator.clipboard.writeText($('anamsg')._msgs[+b.dataset.copymsg]); b.textContent='Copiato'; }catch(err){ b.textContent='Copia a mano dal riquadro'; }
+  setTimeout(()=>b.textContent='Copia il messaggio',2500); });
+function render(){ sincPills();
+    renderSampleMsgs();
+  let nCh=0; Object.values(leads).forEach(l=>{ if(nascosto(l)==='dati') nCh++; });
+  { const parti=[];
+    if(nCh) parti.push(nCh+' con dati poco affidabili');
+    $('nascosti').style.display=parti.length?'flex':'none'; $('nasctxt').textContent='Nascosti dall\'elenco: '+parti.join(' · ')+'.'; if(!parti.length) $('fnasc').checked=false; }
+  const rows=filtered();
+  $('empty').textContent=rows.length?'':(Object.keys(leads).length?'I filtri nascondono tutte le attività trovate: allargali per rivederle.':emptyMsg);
+  $('empty').style.display=rows.length?'none':'block';
+  $('count').textContent=rows.length?`${rows.length} attività${rows.length>MOSTRA?' · ne vedi '+MOSTRA+', le prime in cima':''}`:'';
+  { const mostra=CERCATO||Object.keys(leads).length>0; ['legenda','barra'].forEach(id=>$(id).style.display=mostra?'':'none'); if(!mostra) $('empty').style.display='none'; }
+  RIGHE=rows.slice(0,MOSTRA);
+  $('altri').innerHTML=rows.length>MOSTRA?`<button class="ghost" id="piu">Mostra altre ${Math.min(30,rows.length-MOSTRA)}</button>`:'';
+  $('rows').innerHTML=RIGHE.map(card).join('');
+}
+$('bfiltra').addEventListener('click',()=>{ const f=$('filtri'); f.hidden=!f.hidden; $('bfiltra').setAttribute('aria-expanded',String(!f.hidden)); });
+['q','ftype','fcontact','fordine','fnasc','fgia','fstato'].forEach(id=>$(id).addEventListener('input',()=>{ MOSTRA=30; render(); }));
+$('altri').addEventListener('click',e=>{ if(e.target.id==='piu'){ MOSTRA+=30; render(); } });
+$('rows').addEventListener('change',e=>{ const t=e.target;
+  if(t.matches('[data-stato]')){ impostaStato(t.dataset.stato, t.value); const a=t.closest('article'); if(a) a.className='lead'+(t.value?' st-'+t.value:''); if($('fstato').value||SOLO_LISTA) render(); }
+  else if(t.matches('[data-notatesto]')){ const id=t.dataset.notatesto;
+    if(!lista[id]){ lista[id]={s:'da', n:'', t:new Date().toISOString().slice(0,10)}; const sel=t.closest('article').querySelector('[data-stato]'); if(sel) sel.value='da'; t.closest('article').classList.add('st-da'); }
+    lista[id].n=t.value.slice(0,600); salvaLista(); aggiornaListaBar(); }
+});
+$('rows').addEventListener('click',e=>{ const n=e.target.closest('[data-nota]'); if(n){ const t=n.closest('article').querySelector('[data-notatesto]'); t.hidden=!t.hidden; if(!t.hidden) t.focus(); } });
+$('listamostra').onclick=()=>{ SOLO_LISTA=!SOLO_LISTA; MOSTRA=30; aggiornaListaBar(); render(); };
+$('listavuota').onclick=()=>{ if(Object.keys(lista).length && confirm('Svuoto tutta la lista di lavoro?')){ lista={}; salvaLista(); SOLO_LISTA=false; aggiornaListaBar(); render(); } };
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('[data-leggi]'); if(b) return leggiSitoLocale(b.dataset.leggi,b);
+});
+
+aggiornaListaBar();
+render();
+</script>
+</body>
+</html>
