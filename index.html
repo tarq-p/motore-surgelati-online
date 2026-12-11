@@ -11,6 +11,20 @@
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
+<!--SCADENZA-DB-->
+<div id="scadDb" style="position:sticky;top:0;z-index:99999;background:#b91c1c;color:#fff;font:600 14px/1.4 system-ui,sans-serif;padding:10px 14px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)">
+⚠️ Il database è in scadenza — tempo rimasto: <span id="scadDbT" style="font-variant-numeric:tabular-nums;background:rgba(0,0,0,.25);padding:2px 8px;border-radius:6px"></span>
+</div>
+<script>
+(function(){var fine=new Date(2026,11,26,23,59,59).getTime();var el=document.getElementById('scadDbT');
+function p(n){return String(n).padStart(2,'0')}
+function t(){var d=fine-Date.now();if(d<=0){el.textContent='scaduto';return}
+var g=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);
+el.textContent=g+'g '+p(h)+':'+p(m)+':'+p(s)}
+t();setInterval(t,1000)})();
+</script>
+<!--/SCADENZA-DB-->
+
 
 <header class="hero"><div class="in">
   <div class="logo"><img src="img/logo.png" alt="Di Tacchio Surgelati"><span>Motore Surgelati · Di Tacchio</span></div>
